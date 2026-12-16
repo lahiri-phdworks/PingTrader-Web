@@ -1,7 +1,9 @@
 # PingTrader Web
 
 A browser-based crypto screener with simulated prices and volumes. The chart,
-top movers and table use the same five-second snapshots. The watchlist stays
+top movers and table use the same one-second snapshots.
+The four widgets show 24-hour breadth, volume, mean return and the selected
+asset’s sampled price range. The watchlist stays
 in local storage. No exchange API, account or backend is required.
 
 ## Development

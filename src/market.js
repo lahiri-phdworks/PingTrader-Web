@@ -26,7 +26,7 @@ function wave(time, period, seed) {
 }
 
 export function market(now) {
-  const t = Math.floor(now / 5000) * 5
+  const t = Math.floor(now / 1000)
   return assets.map(([symbol, name, base, turnover, risk], i) => {
     const seed = (i + 1) * 100003
     function quote(seconds) {
@@ -54,4 +54,17 @@ export function screen(coins, query, filter, saved, key, direction) {
     if (filter === 'down') return coin.change < 0
     return true
   }).sort((a, b) => direction * (key === 'symbol' ? a.symbol.localeCompare(b.symbol) : a[key] - b[key]))
+}
+
+
+export function metrics(coins, selected) {
+  const rising = coins.filter(c => c.change > 0).length
+  const falling = coins.filter(c => c.change < 0).length
+  const turnover = coins.reduce((sum, c) => sum + c.volume, 0)
+  const mean = coins.reduce((sum, c) => sum + c.change, 0) / coins.length
+  const series = selected.history(24)
+  const low = Math.min(...series)
+  const high = Math.max(...series)
+  const position = high === low ? 50 : 100 * (selected.price - low) / (high - low)
+  return { rising, falling, turnover, mean, low, high, position }
 }

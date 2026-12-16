@@ -1,17 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { market, screen } from './src/market.js'
+import { market, screen, metrics } from './src/market.js'
 
 const now = Date.UTC(2026, 11, 16, 12)
 const coins = market(now)
 
-test('quotes are stable within each five-second interval', () => {
-  const refresh = market(now + 4999)
-  const next = market(now + 5000)
+test('quotes are stable within each one-second interval', () => {
+  const refresh = market(now + 999)
+  const next = market(now + 1000)
   for (const [i, coin] of coins.entries()) {
     assert.ok(existsSync('src/assets/' + coin.symbol.toLowerCase() + '.svg'))
     assert.equal(refresh[i].price, coin.price)
+    assert.notEqual(next[i].price, coin.price)
     assert.ok(Math.abs(next[i].price / coin.price - 1) < 0.003)
     assert.ok(coin.volume > 0)
   }
@@ -38,5 +39,16 @@ test('search, watchlist and sorting compose without reordering source quotes', (
   for (const direction of [-1, 1]) {
     const list = screen(coins, '', direction > 0 ? 'up' : 'down', saved, 'change', direction)
     assert.ok(list.every((c, i) => c.change * direction > 0 && (!i || (c.change - list[i-1].change) * direction >= 0)))
+  }
+})
+
+test('widget values match the full market and selected chart', () => {
+  for (const coin of coins) {
+    const stats = metrics(coins, coin)
+    assert.equal(stats.rising + stats.falling, coins.length)
+    assert.ok(stats.low <= coin.price && stats.high >= coin.price)
+    assert.ok(stats.position >= 0 && stats.position <= 100)
+    assert.equal(stats.turnover, coins.reduce((sum, c) => sum + c.volume, 0))
+    assert.equal(stats.mean, coins.reduce((sum, c) => sum + c.change, 0) / coins.length)
   }
 })

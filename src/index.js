@@ -1,4 +1,4 @@
-import { market, screen } from './market.js'
+import { market, screen, metrics } from './market.js'
 
 const $ = selector => document.querySelector(selector)
 let selected = 'BTC'
@@ -8,6 +8,7 @@ let sort = 'volume'
 let direction = -1
 let paused = false
 let now = Date.now()
+let previous = new Map()
 let saved = new Set()
 try {
   saved = new Set(JSON.parse(localStorage.getItem('pingtrader.watchlist') || '[]'))
@@ -44,7 +45,31 @@ function plot(values, large = false) {
   </svg>`
 }
 
+function movement(coin) {
+  const before = previous.get(coin.symbol)
+  if (paused || !before || money(before) === money(coin.price)) return ''
+  return coin.price > before ? 'tick-up' : 'tick-down'
+}
+
+function renderWidgets(coins, coin) {
+  const stats = metrics(coins, coin)
+  const share = 100 * stats.rising / coins.length
+  $('#breadth').innerHTML = `<div class="row"><span class="up">${stats.rising} up</span>
+    <span class="down">${stats.falling} down</span></div>
+    <div class="breadth-bar"><div style="width:${share}%"></div></div>`
+  $('#turnover').innerHTML = `<strong>$${(stats.turnover / 1e9).toFixed(3)}B</strong>
+    <small>Across ${coins.length} assets</small>`
+  $('#average').innerHTML = `${percent(stats.mean)}<div class="returns" aria-hidden="true">
+    ${coins.map(c => `<i class="${trend(c.change)}" style="opacity:${Math.min(1, .35 + Math.abs(c.change) / 8)}"></i>`).join('')}
+    </div>`
+  $('#range-label').textContent = coin.symbol + ' range · 24H'
+  $('#bounds').innerHTML = `<div class="row"><span>${money(stats.low)}</span>
+    <span>${money(stats.high)}</span></div>
+    <div class="range-bar"><i style="left:${stats.position}%"></i></div>`
+}
+
 function renderChart(coin) {
+  $('#price').className = movement(coin)
   const values = coin.history(hours)
   $('#selected').innerHTML = asset(coin)
   $('#price').textContent = money(coin.price)
@@ -58,7 +83,9 @@ function renderChart(coin) {
 function render() {
   const focus = document.activeElement.dataset.focus
   const coins = market(now)
-  renderChart(coins.find(coin => coin.symbol === selected))
+  const current = coins.find(coin => coin.symbol === selected)
+  renderChart(current)
+  renderWidgets(coins, current)
   $('#updated').textContent = (paused ? 'Paused · ' : 'Updated ') + new Date(now).toISOString().slice(11, 19) + ' UTC'
   $('#leaders').innerHTML = [...coins].sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
     .slice(0, 4).map(c => `<button class="leader" data-asset="${c.symbol}" data-focus="leader-${c.symbol}">
@@ -70,9 +97,10 @@ function render() {
         aria-pressed="${saved.has(c.symbol)}">${saved.has(c.symbol) ? '★' : '☆'}</button>
       <button data-asset="${c.symbol}" data-focus="asset-${c.symbol}">${asset(c)}</button>
     </div></td>
-    <td>${money(c.price)}</td><td>${percent(c.change)}</td>
+    <td class="${movement(c)}">${money(c.price)}</td><td>${percent(c.change)}</td>
     <td>$${volume.format(c.volume)}</td><td class="${trend(c.change)}">${plot(c.history(24))}</td>
   </tr>`).join('')
+  previous = new Map(coins.map(c => [c.symbol, c.price]))
   $('#empty').hidden = shown.length > 0
   $('#empty').textContent = filter === 'saved' && !saved.size
     ? 'Select the star beside an asset to add it to your watchlist.' : 'No matching assets.'
@@ -120,9 +148,11 @@ document.addEventListener('click', event => {
 })
 
 render()
-setInterval(() => {
+function tick() {
   if (!paused && !document.hidden) {
     now = Date.now()
     render()
   }
-}, 5000)
+}
+setInterval(tick, 1000)
+document.addEventListener('visibilitychange', tick)
