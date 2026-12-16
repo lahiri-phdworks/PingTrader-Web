@@ -1,58 +1,79 @@
-<!DOCTYPE html>
-<html class="h-full w-full bg-white" lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0000ff" />
-    <meta
-      name="description"
-      content="PingTrader, Screen. Deploy. Algotrade in minutes!"
-    />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
-
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>PingTrader</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://unpkg.com/flowbite@1.5.2/dist/flowbite.min.css" />
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@2.22.0/dist/full.css" rel="stylesheet" type="text/css" />
-      <script>
-        tailwind.config = {
-          theme: {
-            extend: {
-              colors: {
-                clifford: '#da373d',
-              }
-            }
-          }
-        }
-      </script>
-  </head>
-  <body class="h-full bg-white">
-    <div id="root" class="bg-white"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
-
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
-
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
-    <script src="https://unpkg.com/flowbite@1.5.2/dist/flowbite.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-  </body>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="description" content="Explore simulated crypto prices, compare market moves and build a personal watchlist.">
+  <title>Markets · PingTrader</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./index.css">
+  <script type="module" src="./index.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="./mark.svg" width="34" height="34" alt="">PingTrader</a>
+      <nav aria-label="Main">
+        <a href="#overview">Overview</a>
+        <a href="#screener">Screener</a>
+      </nav>
+      <div class="feed"><i></i> Simulated feed</div>
+      <button id="pause" aria-label="Pause price updates" title="Pause price updates">Ⅱ</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to use the screener.</noscript>
+    <div class="row heading" id="overview">
+      <h1>Market overview</h1>
+      <small id="updated"></small>
+    </div>
+    <div class="overview">
+      <section class="panel chart" aria-label="Selected asset">
+        <div class="row">
+          <h2 id="selected"></h2>
+          <div class="group" id="range" aria-label="Chart range" role="group">
+            <button data-range="1">1H</button><button data-range="6">6H</button><button data-range="24" aria-pressed="true">24H</button>
+          </div>
+        </div>
+        <div class="quote"><strong id="price"></strong><span id="change"></span></div>
+        <div id="plot"></div>
+        <div class="row axis" id="axis"></div>
+      </section>
+      <section class="panel movers">
+        <div class="row"><h2>Top movers</h2><small>24H change</small></div>
+        <div id="leaders"></div>
+      </section>
+    </div>
+    <section id="screener">
+      <div class="row heading">
+        <h2>Market screener</h2>
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="query" type="search" placeholder="Search assets" aria-label="Search assets">
+        </label>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter assets">
+        <button data-filter="all" aria-pressed="true">All assets</button>
+        <button data-filter="saved">☆ Watchlist</button>
+        <button data-filter="up">Gainers</button>
+        <button data-filter="down">Losers</button>
+      </div>
+      <div class="panel table">
+        <table>
+          <thead><tr>
+            <th><button data-sort="symbol">Asset</button></th>
+            <th><button data-sort="price">Price (USD)</button></th>
+            <th><button data-sort="change">24H change</button></th>
+            <th><button data-sort="volume">24H volume</button></th>
+            <th>Last 24H</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="empty" hidden></p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">PingTrader · Prices and volumes are simulated. No exchange connection.</footer>
+</body>
 </html>

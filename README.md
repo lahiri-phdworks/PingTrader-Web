@@ -1,70 +1,31 @@
-# Getting Started with Create React App
+# PingTrader Web
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A browser-based crypto screener with simulated prices and volumes. The chart,
+top movers and table use the same five-second snapshots. The watchlist stays
+in local storage. No exchange API, account or backend is required.
 
-## Available Scripts
+## Development
 
-In the project directory, you can run:
+Use Node 22 or newer. There are no package dependencies.
 
-### `npm start`
+- `node --test` checks price history, watchlists, sorting and search.
+- `node build.js` copies the HTML, ES modules, CSS and icons into `build/`.
+- `npm start` builds and serves the site at http://127.0.0.1:3000 using Python 3.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Edit `src/market.js` for the asset list and simulation, `src/index.js` for
+interactions, and `public/index.html` and `src/index.css` for presentation.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Cloudflare Pages
 
-### `npm test`
+For Git integration, select branch `main`, build command
+`node --test && node build.js`, and output directory `build`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+For direct upload, log in with `npx wrangler@4 login`. Create the Pages project
+once if needed with `npx wrangler@4 pages project create pingtrader-web --production-branch main`.
 
-### `npm run build`
+```sh
+node --test && node build.js && npx wrangler@4 pages deploy build --project-name pingtrader-web --branch main
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Verify that a saved asset survives reload and that pause freezes chart and
+table values. The market simulation is for demonstration only.
